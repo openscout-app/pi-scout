@@ -118,6 +118,16 @@ Use scout_work_update with state: "done", eventSummary: "Implemented and verifie
 | `@hudson` | Agent with label "hudson" |
 | `hudson.main.arts-mac-mini-local` | Full agent ID |
 | `session:<id>` / `targetSessionId` | Exact prior harness session |
+
+## Show & Work Viewer
+
+Publish diagrams, studies, captures, or briefs for operator inspection via `scout show <path...>` (or MCP `show`):
+
+- **Architecture diagrams (`*.arc.json`)**: set `nodeData.<id>.source.path` (or `source.files`) so Scout displays live `N Δ` diff badges and click-to-slice code diffs.
+- **Before / After wipe**: save paired captures as `<stem>-before.png` / `<stem>-after.png` (or `before.png` / `after.png`, `<stem>-1.png` / `<stem>-2.png`).
+- **Canvas artifacts**: save interactive `*.html` studies, screenshots, recordings, PDFs, or Markdown files in the worktree.
+- **Curation & narrative notes**: write untracked `.openscout/view.json` (`focus`, `tools`, `pin`, `hide`, `titles`, `pairs`, `spots`, `slices`), append narrative notes via `POST http://127.0.0.1:43120/api/view/note` (never TSV ledgers), or read the live guide at `GET http://127.0.0.1:43120/show/agent.md`.
+- Never show secrets, `.env` files, private keys, or raw harness transcripts.
 | `projectPath` + `harness` | Fresh project/capability routing |
 
 Use `scout_who` only when you need to inspect available known agents. For fresh capability work, prefer project routing over guessing generic names like `claude.main`.
