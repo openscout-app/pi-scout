@@ -1,3 +1,8 @@
+---
+name: scout-coordination
+description: Use Scout in pi to coordinate work, route requests, and report verified Scout issues privately when the operator permits it.
+---
+
 # Scout Coordination
 
 ## Overview
@@ -5,6 +10,14 @@
 This skill provides patterns for using Scout to coordinate with other agents from within pi.
 
 Use Scout when work needs a durable broker record, a routed message, a delegated task, or a tracked work item. Do not hide routing in message text; pass routing fields explicitly.
+
+## Reporting Scout issues
+
+If the operator allows sharing feedback with Scout, automatically report each verified Scout bug or misleading instruction once, even after a workaround. Skip task errors, normal permission gates, pending waits and failures of feedback itself.
+
+Include only the client version, step, expected and observed behavior and a safe error code. Leave out credentials, identifiers, paths, task content, logs and attachments. If sharing is unclear or the CLI lacks `--note-only`, tell only the operator.
+
+Use `scout feedback --note-only "<summary>" --json` with the sanitized summary. Only `uploaded` confirms delivery. If the result is `saved`, tell the operator the note stayed local. Never repost with `scout_send`, `scout_ask` or a public issue.
 
 ## Tools
 
