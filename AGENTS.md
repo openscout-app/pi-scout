@@ -42,7 +42,7 @@ tool that you change against a local runtime.
 
 ## Commits and pull requests
 
-- Commit subjects use gitmoji: `🐛 Show a runtime rejection as an error`.
+- Commit subjects are plain sentences, without gitmoji: `Show a runtime rejection as an error`.
 - Do not add AI co-author trailers or "Generated with" lines.
 - Push a branch to `openscout-app/pi-scout` and open a pull request into
   `main`.
