@@ -11,6 +11,10 @@ This skill provides patterns for using Scout to coordinate with other agents fro
 
 Use Scout when work needs a durable broker record, a routed message, a delegated task, or a tracked work item. Do not hide routing in message text; pass routing fields explicitly.
 
+## Finding past work
+
+Scout also indexes and searches native harness sessions across harnesses and hosts. For "where did we have that conversation?" or "what was going on with X?", run the `scout` CLI: `scout search query "billing migration" --days 7` (after `scout search index --days 7`; `--on <host>` for another host), `scout radar --all-hosts --query "billing"` for live and recent sessions, and `scout locate "<clues>"` for the session to continue.
+
 ## Reporting Scout issues
 
 If the operator allows sharing feedback with Scout, automatically report each verified Scout bug or misleading instruction once, even after a workaround. Skip task errors, normal permission gates, pending waits and failures of feedback itself.
