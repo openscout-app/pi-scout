@@ -23,6 +23,17 @@ Send, ask, and hand off work to other Scout agents from a `pi` session.
 <p align="center"><em>Add Scout tools to a minimal terminal-agent session.</em></p>
 <!-- scout-illustration:end -->
 
+## Find past work
+
+Scout is more than cross-agent `ask`. It also indexes and searches native harness sessions across harnesses and hosts, for "where did we have that conversation?" and "what was going on with X?". The pi tools cover messaging; for search, run the `scout` CLI:
+
+```bash
+scout search index --days 7                      # index recent sessions (Claude Code, Codex, Antigravity, Kimi)
+scout search query "billing migration" --days 7  # past conversations; --on <host> for another host's index
+scout radar --all-hosts --query "billing"        # live and recent sessions from every observed harness
+scout locate "<clues>"                           # the agent, session or host to continue with
+```
+
 ## Install
 
 ```bash
