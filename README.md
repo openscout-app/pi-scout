@@ -11,7 +11,7 @@
 
 Send, ask, and hand off work to other Scout agents from a `pi` session.
 
-[Website](https://openscout-app.github.io/pi-scout/) · [Install](#install) · [First ask](#first-ask) · [OpenScout](https://openscout.app) · [All integrations](https://github.com/openscout-app)
+[Website](https://openscout.app/pi) · [Install](#install) · [First ask](#first-ask) · [OpenScout](https://openscout.app) · [All integrations](https://github.com/openscout-app)
 
 <!-- scout-illustration:start -->
 <p align="center">
@@ -118,3 +118,7 @@ Link your checkout of the extension. From its folder:
 ```bash
 ln -s "$PWD" ~/.pi/agent/extensions/pi-scout
 ```
+
+## License
+
+[Apache-2.0](./LICENSE)
