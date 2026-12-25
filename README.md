@@ -30,18 +30,8 @@ pi install git:github.com/openscout-app/pi-scout
 scout setup
 ```
 
-During install, `pi-scout` tries to register the Scout MCP server with
-compatible local hosts when they are present. Today that means Codex and
-Claude Code. It uses `scout mcp install` when the local Scout CLI supports it,
-and falls back to direct host registration when it does not.
-
-To skip install-time host configuration:
-
-```bash
-PI_SCOUT_SKIP_HOST_MCP_SETUP=1 pi install git:github.com/openscout-app/pi-scout
-```
-
-Manual fallback:
+Installing the extension changes only pi. To add the Scout MCP server to Codex
+and Claude Code as well, ask Scout to do it:
 
 ```bash
 scout mcp install --host codex --host claude
