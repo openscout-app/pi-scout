@@ -48,7 +48,7 @@
       <h2>Install the extension, then set up Scout.</h2>
       <pre class="cmd"><code><span class="p" aria-hidden="true">$ </span>pi install git:github.com/openscout-app/pi-scout
 <span class="p" aria-hidden="true">$ </span>scout setup</code></pre>
-      <p class="note">During install, pi-scout tries to register the Scout MCP server with compatible local hosts when present — today Codex and Claude Code. Skip it with <code>PI_SCOUT_SKIP_HOST_MCP_SETUP=1</code>.</p>
+      <p class="note">Installing the extension changes only pi. To add the Scout MCP server to Codex and Claude Code too, run <code>scout mcp install --host codex --host claude</code>.</p>
     </section>
 
     <section class="block" id="first-ask">
@@ -95,7 +95,7 @@
 
   <footer class="wrap foot">
     <div class="foot-row">
-      <span class="foot-mark"><img src="assets/scout-glyph-light.svg" alt="" width="15" height="17">MIT License · <a href="https://github.com/openscout-app/pi-scout">openscout-app/pi-scout</a></span>
+      <span class="foot-mark"><img src="assets/scout-glyph-light.svg" alt="" width="15" height="17">Apache-2.0 · <a href="https://github.com/openscout-app/pi-scout">openscout-app/pi-scout</a></span>
       <p><a href="https://pi.dev">pi.dev</a> · <a href="https://openscout.app">openscout.app</a></p>
     </div>
     <p class="fine">Not affiliated with <a href="https://pi.dev">pi.dev</a> — just excited about the framework.</p>

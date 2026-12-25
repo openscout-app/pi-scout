@@ -21,7 +21,7 @@ This repository is the pi extension for Scout. It is public. It adds the
 | `broker/client.ts`, `runtime.ts`, `target.ts` | The runtime client and target resolution |
 | `ui/` | The agent picker and message views |
 | `config.ts` | Optional user configuration |
-| `scripts/setup-host-mcp.mjs` | Registers `scout mcp` with Codex and Claude Code at install |
+| `scripts/setup-host-mcp.mjs` | Registers `scout mcp` with Codex and Claude Code when you run `npm run setup:hosts` |
 | `skills/scout-coordination.md` | The coordination skill |
 
 ## Rules
@@ -29,7 +29,9 @@ This repository is the pi extension for Scout. It is public. It adds the
 - The extension stays inert until the user invokes a Scout action.
 - A runtime rejection must show as a clean error. It must not crash the
   extension.
-- The install script must respect `PI_SCOUT_SKIP_HOST_MCP_SETUP=1`.
+- Installing the package must not change another tool's configuration. Keep
+  `setup:hosts` an explicit command, not a `postinstall`. It must respect
+  `PI_SCOUT_SKIP_HOST_MCP_SETUP=1`.
 - Scout is for high-trust local developer use. Do not claim enterprise,
   compliance, or multi-tenant readiness.
 - This repository is public. Do not commit local paths, host names,

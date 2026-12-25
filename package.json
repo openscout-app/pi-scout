@@ -1,11 +1,11 @@
 {
-  "name": "pi-scout",
+  "name": "@openscout/pi-scout",
   "version": "0.1.0",
   "description": "Scout tools for pi: send, ask, work update, and who — via the local OpenScout broker.",
+  "license": "Apache-2.0",
   "type": "module",
   "main": "index.ts",
   "scripts": {
-    "postinstall": "node ./scripts/setup-host-mcp.mjs",
     "setup:hosts": "node ./scripts/setup-host-mcp.mjs --verbose"
   },
   "files": [
@@ -24,11 +24,19 @@
     "type": "git",
     "url": "git+https://github.com/openscout-app/pi-scout.git"
   },
-  "homepage": "https://github.com/openscout-app/pi-scout",
+  "homepage": "https://openscout.app/pi",
   "bugs": {
     "url": "https://github.com/openscout-app/pi-scout/issues"
   },
+  "publishConfig": {
+    "access": "public"
+  },
+  "pi": {
+    "extensions": ["./index.ts"],
+    "skills": ["./skills"]
+  },
   "keywords": [
+    "pi-package",
     "scout",
     "pi",
     "coordination",
@@ -39,7 +47,7 @@
     "@earendil-works/pi-tui": ">=0.78.0"
   },
   "dependencies": {
-    "@openscout/protocol": "^0.2.64"
+    "@openscout/protocol": "^0.11.3"
   },
   "engines": {
     "node": ">=20.0.0"
