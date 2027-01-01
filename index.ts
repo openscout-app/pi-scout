@@ -6,14 +6,14 @@ import type { FlightRecord, ScoutDeliverResponse } from "@openscout/protocol";
 import { brokerClient } from "./broker/client.ts";
 import { createScoutSendTool } from "./tools/send.ts";
 import { createScoutAskTool } from "./tools/ask.ts";
-import { createScoutWhoTool } from "./tools/who.ts";
+import { createScoutWhoTool, formatAgents } from "./tools/who.ts";
 import { createScoutWorkUpdateTool } from "./tools/work-update.ts";
 import { AgentPickerOverlay } from "./ui/agent-picker.ts";
 import { ComposeOverlay } from "./ui/compose.ts";
 import { loadConfig } from "./config.ts";
 import { createScoutRuntime } from "./runtime.ts";
 import { resolveScoutTarget, type ScoutTargetInput } from "./target.ts";
-import type { AgentInfo, BrokerSnapshot, ComposeResult, PickerResult } from "./types.ts";
+import type { ComposeResult, PickerResult } from "./types.ts";
 
 export default function registerPiScoutExtension(pi: ExtensionAPI) {
   const runtime = createScoutRuntime(pi);
@@ -36,8 +36,7 @@ export default function registerPiScoutExtension(pi: ExtensionAPI) {
       await runtime.ensureEngaged(extCtx);
 
       if (subcommand === "who") {
-        const snapshot = await brokerClient.getSnapshot();
-        const text = formatAgents(listAgents(snapshot));
+        const text = formatAgents(await brokerClient.agents(restStr, extCtx.signal));
         extCtx.ui.notify(text, "info");
         return;
       }
@@ -86,10 +85,16 @@ async function handleSendAsk(
   let target: ScoutTargetInput | undefined = parsed?.target;
 
   if (!target) {
-    const snapshot = await brokerClient.getSnapshot();
-    const agents = listAgents(snapshot);
+    const page = await brokerClient.agents("", ctx.signal);
     const result = await ctx.ui.custom<PickerResult | undefined>(
-      (_tui, theme, kb, done) => new AgentPickerOverlay(theme, kb, agents, done),
+      (tui, theme, kb, done) => new AgentPickerOverlay(
+        theme, kb, page.agents, done,
+        page.totalMatched > page.agents.length ? {
+          query: brokerClient.agents,
+          render: () => tui.requestRender(),
+          total: page.totalMatched,
+        } : undefined,
+      ),
       { overlay: true },
     );
 
@@ -118,29 +123,9 @@ async function handleSendAsk(
   ctx.ui.notify(text, "info");
 }
 
-function listAgents(snapshot: BrokerSnapshot): AgentInfo[] {
-  return Object.entries(snapshot.agents).map(([id, agent]) => {
-    const endpoints = Object.values(snapshot.endpoints).filter((endpoint) => endpoint.agentId === id);
-    return {
-      id,
-      label: agent.selector ?? agent.defaultSelector ?? id,
-      state: endpoints[0]?.state ?? "offline",
-      harness: endpoints[0]?.harness,
-      nodeId: agent.authorityNodeId,
-    };
-  });
-}
-
-function formatAgents(agents: AgentInfo[]): string {
-  if (agents.length === 0) return "No agents found.";
-  return agents
-    .map((agent) => `${agent.label} · ${agent.state}${agent.harness ? ` · ${agent.harness}` : ""}`)
-    .join("\n");
-}
-
 async function parseTargetAndBody(
   rawArgs: string,
-): Promise<{ target: string; body?: string } | null> {
+): Promise<{ target: ScoutTargetInput; body?: string } | null> {
   const trimmed = rawArgs.trim();
   if (!trimmed) return null;
 
@@ -148,10 +133,8 @@ async function parseTargetAndBody(
   if (!first || !isLikelyTarget(first)) return null;
 
   if (!startsWithExplicitTargetSyntax(first)) {
-    const snapshot = await brokerClient.getSnapshot();
-    if (!snapshot.agents[first]) {
-      return null;
-    }
+    const agent = await brokerClient.agent(first);
+    return agent ? { target: agent, body: rest.join(" ").trim() || undefined } : null;
   }
 
   return {
@@ -233,6 +216,7 @@ async function askScoutAgent(
   }
 
   const result = await brokerClient.waitForFlight(response.flight.id, {
+    invocationId: response.flight.invocationId,
     signal,
     timeoutMs: 300_000,
   });

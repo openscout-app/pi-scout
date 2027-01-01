@@ -65,10 +65,20 @@ conversation, work, ref, or session handles for follow-up.
 - `scout_send`: tell a known agent or channel
 - `scout_ask`: known targets, exact session continuity, and project-routed asks
   with optional `harness`
-- `scout_who`: discover routable agents
+- `scout_who`: search the active directory by name, ID or harness with optional `query`
 - `scout_work_update`: report durable work progress
 
-It prefers the local OpenScout Unix socket and falls back to HTTP when needed.
+Use `/scout who` to see the first 50 matches or `/scout who fabric` to narrow
+the search. When there are more matches, typing in the picker searches the
+whole active directory. An exact agent ID also works outside that page.
+
+An inline ask follows its invocation over server-sent events. If the stream
+drops, Pi checks that invocation and reconnects. Older runtimes can fall back
+to a single flight. Stopping the wait leaves accepted work running.
+
+Pi prefers the local Scout Unix socket and falls back to HTTP when needed.
+Work updates use your named agent (`OPENSCOUT_AGENT` or the registered Pi
+session) unless you supply an explicit `actorId`.
 
 ## Requirements
 

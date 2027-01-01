@@ -1,6 +1,5 @@
 import type {
   AgentEndpoint,
-  AgentDefinition,
   CollaborationAcceptanceState,
   CollaborationEvent,
   CollaborationEventKind,
@@ -74,11 +73,9 @@ export type PiScoutDeliverResponse = ScoutDeliverResponse & {
 
 // ─── Broker client ────────────────────────────────────────────────────────────
 
-export type BrokerSnapshot = {
-  agents: Record<string, AgentDefinition>;
-  endpoints: Record<string, AgentEndpoint>;
-  flights?: Record<string, FlightRecord>;
-  collaborationRecords?: Record<string, WorkItemRecord | unknown>;
+export type AgentPage = {
+  agents: AgentInfo[];
+  totalMatched: number;
 };
 
 export interface AgentInfo {

@@ -32,12 +32,11 @@ export async function resolveScoutTarget(
     };
   }
 
-  const snapshot = await brokerClient.getSnapshot();
-  const exactAgent = snapshot.agents[normalized];
+  const exactAgent = await brokerClient.agent(normalized);
   if (exactAgent) {
     return {
       routeTarget: { kind: "agent_id", agentId: normalized },
-      displayTarget: exactAgent.selector ?? exactAgent.defaultSelector ?? normalized,
+      displayTarget: exactAgent.label,
     };
   }
 

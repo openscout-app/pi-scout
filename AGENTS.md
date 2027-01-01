@@ -39,8 +39,9 @@ This repository is the pi extension for Scout. It is public. It adds the
 
 ## Checks
 
-There is no test suite. Link your checkout as a pi extension, then run each
-tool that you change against a local runtime.
+On Node 24 or newer run `node --test test/scoped-reads.test.ts`.
+Link your checkout as a pi extension, then run each tool that you change
+against a local runtime.
 
 ## Commits and pull requests
 

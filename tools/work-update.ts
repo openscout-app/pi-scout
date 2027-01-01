@@ -18,7 +18,7 @@ export function createScoutWorkUpdateTool(runtime: ScoutRuntime) {
       },
       actorId: {
         type: "string" as const,
-        description: "Scout actor or agent id making this update. Defaults to OPENSCOUT_AGENT or operator.",
+        description: "Scout actor or agent id making this update. Defaults to OPENSCOUT_AGENT or the registered Pi session.",
         required: false as const,
       },
       state: {
@@ -104,7 +104,9 @@ export function createScoutWorkUpdateTool(runtime: ScoutRuntime) {
       ctx: ExtensionContext,
     ) {
       await runtime.ensureEngaged(ctx);
-      const updated = await brokerClient.updateWorkItem(params);
+      const actorId = params.actorId?.trim() || process.env.OPENSCOUT_AGENT?.trim() || runtime.callerContext(ctx)?.actorId;
+      if (!actorId) throw new Error("Register this Pi session or supply your Scout agent ID to update work.");
+      const updated = await brokerClient.updateWorkItem({ ...params, actorId });
       return {
         content: [
           {

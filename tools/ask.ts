@@ -237,6 +237,7 @@ export function createScoutAskTool(runtime: ScoutRuntime): ToolDefinition<any, P
       }
 
       const result = await brokerClient.waitForFlight(response.flight.id, {
+        invocationId: response.flight.invocationId,
         signal,
         timeoutMs: 300_000,
       });
