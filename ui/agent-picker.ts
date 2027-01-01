@@ -1,9 +1,16 @@
 import type { Component } from "@earendil-works/pi-tui";
 import { truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
 import type { KeybindingsManager, Theme } from "@earendil-works/pi-coding-agent";
-import type { AgentInfo, PickerResult } from "../types.ts";
+import type { AgentInfo, AgentPage, PickerResult } from "../types.ts";
+
+type DirectorySearch = {
+  query: (text: string, signal: AbortSignal) => Promise<AgentPage>;
+  render: () => void;
+  total: number;
+};
 
 export class AgentPickerOverlay implements Component {
+  private readonly search?: DirectorySearch;
   private theme: Theme;
   private keybindings: KeybindingsManager;
   private agents: AgentInfo[];
@@ -11,14 +18,19 @@ export class AgentPickerOverlay implements Component {
   private query = "";
   private done: (result: PickerResult) => void;
   private maxVisible = 10;
+  private pending?: AbortController;
+  private timer?: ReturnType<typeof setTimeout>;
+  private unavailable = false;
 
   constructor(
     theme: Theme,
     keybindings: KeybindingsManager,
     agents: AgentInfo[],
     done: (result: PickerResult) => void,
+    search?: DirectorySearch,
   ) {
     this.theme = theme;
+    this.search = search;
     this.keybindings = keybindings;
     this.agents = agents;
     this.done = done;
@@ -26,8 +38,42 @@ export class AgentPickerOverlay implements Component {
 
   invalidate(): void {}
 
+  dispose(): void {
+    clearTimeout(this.timer);
+    this.pending?.abort();
+    this.pending = undefined;
+  }
+
+  // Only a truncated directory needs remote filtering. Coalesce adjacent
+  // keystrokes and never allow selection from the previous query.
+  private changed(): void {
+    this.selectedIndex = 0;
+    const search = this.search;
+    if (!search) return;
+    this.dispose();
+    this.agents = [];
+    this.unavailable = false;
+    const pending = this.pending = new AbortController();
+    this.timer = setTimeout(async () => {
+      try {
+        const page = await search.query(this.query, pending.signal);
+        if (pending.signal.aborted) return;
+        this.agents = page.agents;
+        search.total = page.totalMatched;
+      } catch {
+        if (!pending.signal.aborted) this.unavailable = true;
+      } finally {
+        if (!pending.signal.aborted) {
+          this.pending = undefined;
+          search.render();
+        }
+      }
+    }, 150);
+  }
+
   handleInput(data: string): void {
     if (this.keybindings.matches(data, "tui.select.cancel")) {
+      this.dispose();
       this.done({ selected: null, cancelled: true });
       return;
     }
@@ -54,6 +100,7 @@ export class AgentPickerOverlay implements Component {
     if (this.keybindings.matches(data, "tui.select.confirm")) {
       const agent = filtered[this.selectedIndex];
       if (agent) {
+        this.dispose();
         this.done({ selected: agent, cancelled: false });
       }
       return;
@@ -61,17 +108,17 @@ export class AgentPickerOverlay implements Component {
 
     // Typeable input for fuzzy filter
     const char = data;
-    if (visibleWidth(char) === 1 && !data.startsWith("key:")) {
-      this.query += char;
-      this.selectedIndex = 0;
-    } else if (data === "Backspace" || data === "key:Backspace") {
+    if (data === "Backspace" || data === "key:Backspace" || data === "\x7f" || data === "\b") {
       this.query = this.query.slice(0, -1);
-      this.selectedIndex = 0;
+      this.changed();
+    } else if (visibleWidth(char) === 1 && !data.startsWith("key:")) {
+      this.query += char;
+      this.changed();
     }
   }
 
   private filteredAgents(): AgentInfo[] {
-    if (!this.query.trim()) return this.agents;
+    if (this.search || !this.query.trim()) return this.agents;
     const q = this.query.toLowerCase();
     return this.agents.filter(
       (a) =>
@@ -99,7 +146,9 @@ export class AgentPickerOverlay implements Component {
 
     const lines: string[] = [];
     lines.push(border(`╭${"─".repeat(contentWidth)}╮`));
-    lines.push(row(this.theme.bold(" Scout Agents")));
+    const count = this.search && !this.pending && !this.unavailable && this.search.total > filtered.length
+      ? ` · ${filtered.length} of ${this.search.total}` : "";
+    lines.push(row(this.theme.bold(" Scout Agents" + count)));
     lines.push(border(`├${"─".repeat(contentWidth)}┤`));
     lines.push(row());
 
@@ -113,7 +162,8 @@ export class AgentPickerOverlay implements Component {
     }
 
     if (filtered.length === 0) {
-      lines.push(row(this.theme.fg("dim", "  No agents match")));
+      const message = this.pending ? "Searching…" : this.unavailable ? "Search unavailable" : "No agents match";
+      lines.push(row(this.theme.fg("dim", "  " + message)));
     } else {
       const startIndex = Math.max(
         0,
